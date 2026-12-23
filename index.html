@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Moj Pas Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230f172a%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22>🐾</text></svg>">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #22c55e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .sync-status {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .sync-dot.offline { background: var(--warning); }
+    .sync-dot.error { background: var(--danger); }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #042f2e;
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--primary); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Login Gate */
+    .auth-screen {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .auth-screen h2 {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+
+    .auth-screen p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+    }
+
+    .auth-error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Podsetnici banner */
+    .reminders-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .reminders-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .reminder-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .reminder-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    .reminder-item.overdue {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .reminder-item.upcoming {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    /* Dog Tabs */
+    .dog-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .dog-tab {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dog-tab.active {
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Section Tabs inside Dog Profile */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .sub-tab.active {
+      background: var(--primary);
+      color: #042f2e;
+      border-color: var(--primary);
+    }
+
+    /* Records List */
+    .record-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .record-main h4 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .record-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge-soon { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge-late { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="brand">🐾 Moj Pas Tracker</div>
+      <div class="sync-status" id="syncStatus">
+        <span class="sync-dot offline" id="syncDot"></span>
+        <span id="syncText">Potrebna prijava</span>
+      </div>
+    </div>
+    <div class="header-actions" id="appHeaderActions" style="display:none;">
+      <button class="btn-primary" onclick="openDogModal()">+ Dodaj psa</button>
+      <button class="btn-secondary" onclick="openSyncModal()">☁️ Bekap</button>
+      <button class="btn-secondary" onclick="logoutUser()">Odjavi se</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Login ekran -->
+  <section class="auth-screen" id="authScreen">
+    <h2>Prijava</h2>
+    <p>Unesi Firebase Email i lozinku naloga da pristupiš podacima o psima i sinhronizaciji.</p>
+    <div class="auth-error" id="authError"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required autocomplete="email" placeholder="tvoj@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Lozinka</label>
+        <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn" style="width:100%;justify-content:center;">Prijavi se</button>
+    </form>
+  </section>
+
+  <!-- Aplikacija posle prijave -->
+  <div id="appContent" style="display:none;">
+    <section class="reminders-box" id="remindersSection">
+      <div class="reminders-title">
+        <span>🔔 Šta sledi (narednih 30 dana i isteklo)</span>
+      </div>
+      <div class="reminder-list" id="reminderList"></div>
+    </section>
+
+    <div class="dog-tabs" id="dogTabs"></div>
+    <div id="dogContent"></div>
+  </div>
+</main>
+
+<!-- MODAL: Dodaj / Izmeni Psa -->
+<div class="modal-backdrop" id="dogModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="dogModalTitle">Dodaj psa</h3>
+      <button class="btn-secondary btn-sm" onclick="closeModal('dogModal')">✕</button>
+    </div>
+    <form id="dogForm" onsubmit="saveDog(event)">
+      <input type="hidden" id="dogId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ime psa *</label>
+          <input type="text" id="dogName" required placeholder="npr. Maks" />
+        </div>
+        <div class="form-group">
+          <label>Rasa *</label>
+          <input type="text" id="dogBreed" required placeholder="npr. Zlatni retriver" />
+        </div>
+        <div class="form-group">
+          <label>Pol</label>
+          <select id="dogGender">
+            <option value="Mužjak">Mužjak</option>
+            <option value="Ženka">Ženka</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Datum rođenja</label>
+          <input type="date" id="dogBirth" />
+        </div>
+        <div class="form-group">
+          <label>Broj mikročipa</label>
+          <input type="text" id="dogChip" placeholder="npr. 688035000..." />
+        </div>
+        <div class="form-group">
+          <label>Broj pasoša</label>
+          <input type="text" id="dogPassport" placeholder="npr. RS 123456" />
+        </div>
+        <div class="form-group">
+          <label>Težina (kg)</label>
+          <input type="number" step="0.1" id="dogWeight" placeholder="npr. 24.5" />
+        </div>
+        <div class="form-group">
+          <label>Visina u grebenu (cm)</label>
+          <input type="number" step="0.5" id="dogHeight" placeholder="npr. 56" />
+        </div>
+        <div class="form-group">
+          <label>Dužina leđa (cm)</label>
+          <input type="number" step="0.5" id="dogLength" placeholder="npr. 62" />
+        </div>
+        <div class="form-group">
+          <label>Obim grudi (cm)</label>
+          <input type="number" step="0.5" id="dogChest" placeholder="npr. 74" />
+        </div>
+        <div class="form-group">
+          <label>Obim vrata (cm)</label>
+          <input type="number" step="0.5" id="dogNeck" placeholder="npr. 42" />
+        </div>
+        <div class="form-group">
+          <label>Veterinar (ime / telefon)</label>
+          <input type="text" id="dogVet" placeholder="npr. Dr Marko 064..." />
+        </div>
+        <div class="form-group full">
+          <label>Napomene (alergije, hrana, navike)</label>
+          <textarea id="dogNotes" rows="2" placeholder="npr. Alergičan na piletinu..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('dogModal')">Otkaži</button>
+        <button type="submit" class="btn-primary">Sačuvaj psa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Zapis -->
+<div class="modal-backdrop" id="recordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="recordModalTitle">Dodaj unos</h3>
+      <button class="btn-secondary btn-sm" onclick="closeModal('recordModal')">✕</button>
+    </div>
+    <form id="recordForm" onsubmit="saveRecord(event)">
+      <input type="hidden" id="recId" />
+      <input type="hidden" id="recCategory" />
+      <div class="form-group">
+        <label>Naziv *</label>
+        <input type="text" id="recName" required placeholder="npr. Vakcina protiv besnila" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Datum primanja / tretmana *</label>
+          <input type="date" id="recDate" required />
+        </div>
+        <div class="form-group" id="recNextGroup">
+          <label>Sledeći termin / podsetnik</label>
+          <input type="date" id="recNextDate" />
+          <div class="quick-pills">
+            <button type="button" class="pill-btn" onclick="addMonthsToNext(1)">+1 mesec</button>
+            <button type="button" class="pill-btn" onclick="addMonthsToNext(3)">+3 meseca</button>
+            <button type="button" class="pill-btn" onclick="addMonthsToNext(8)">+8 meseci</button>
+            <button type="button" class="pill-btn" onclick="addMonthsToNext(12)">+1 godina</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Napomena / Doza / Detalji</label>
+        <textarea id="recNotes" rows="2" placeholder="npr. 1 tableta za pse 20-40kg, serijski broj..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('recordModal')">Otkaži</button>
+        <button type="submit" class="btn-primary">Sačuvaj</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Novo merenje težine -->
+<div class="modal-backdrop" id="weightModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo merenje težine</h3>
+      <button class="btn-secondary btn-sm" onclick="closeModal('weightModal')">✕</button>
+    </div>
+    <form onsubmit="saveWeight(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Težina (kg) *</label>
+          <input type="number" step="0.1" id="newWeightVal" required placeholder="npr. 25.2" />
+        </div>
+        <div class="form-group">
+          <label>Datum merenja *</label>
+          <input type="date" id="newWeightDate" required />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('weightModal')">Otkaži</button>
+        <button type="submit" class="btn-primary">Dodaj merenje</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Bekap -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>☁️ Lokalni JSON Bekap</h3>
+      <button class="btn-secondary btn-sm" onclick="closeModal('syncModal')">✕</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:14px;">
+      Podaci se automatski sinhronizuju sa Firebase Realtime Database nalogom, a ovde možeš sačuvati ili vratiti rezervnu JSON kopiju.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="exportJSON()">⬇️ Export JSON</button>
+      <label class="btn-secondary" style="cursor:pointer;">
+        ⬆️ Import JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+      </label>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    onValue
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA0HAZ4wnmlLzq5HlLPOp8qx9yFVFW26cM",
+    authDomain: "moj-pas-tracker.firebaseapp.com",
+    databaseURL: "https://moj-pas-tracker-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "moj-pas-tracker",
+    storageBucket: "moj-pas-tracker.firebasestorage.app",
+    messagingSenderId: "1083161887101",
+    appId: "1:1083161887101:web:4c31bef650cd60c3ba4c14"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const STORAGE_KEY = "moj_pas_tracker_data_v1";
+
+  let currentUser = null;
+  let dbUnsubscribe = null;
+
+  let state = {
+    dogs: [],
+    selectedDogId: null,
+    activeTab: "vaccines",
+    updatedAt: 0
+  };
+
+  function setSyncStatus(type, text) {
+    const dot = document.getElementById("syncDot");
+    const label = document.getElementById("syncText");
+    dot.className = "sync-dot" + (type === "offline" ? " offline" : type === "error" ? " error" : "");
+    label.textContent = text;
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.dogs)) {
+          state.dogs = parsed.dogs;
+          state.updatedAt = parsed.updatedAt || 0;
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    if (state.dogs.length > 0 && !state.selectedDogId) {
+      state.selectedDogId = state.dogs[0].id;
+    }
+  }
+
+  function saveLocalCache() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      dogs: state.dogs,
+      updatedAt: state.updatedAt
+    }));
+  }
+
+  async function saveState(pushCloud = true) {
+    state.updatedAt = Date.now();
+    saveLocalCache();
+    render();
+    if (pushCloud && currentUser) {
+      try {
+        setSyncStatus("offline", "Čuvanje...");
+        await set(ref(db, `users/${currentUser.uid}/trackerData`), {
+          dogs: state.dogs,
+          updatedAt: state.updatedAt
+        });
+        setSyncStatus("ok", "Sinhronizovano");
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("error", "Greška pri čuvanju");
+      }
+    }
+  }
+
+  function startRealtimeSync(uid) {
+    if (dbUnsubscribe) {
+      dbUnsubscribe();
+      dbUnsubscribe = null;
+    }
+    const dataRef = ref(db, `users/${uid}/trackerData`);
+    dbUnsubscribe = onValue(dataRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data && Array.isArray(data.dogs)) {
+        if ((data.updatedAt || 0) >= state.updatedAt) {
+          state.dogs = data.dogs;
+          state.updatedAt = data.updatedAt || Date.now();
+          if (state.dogs.length > 0 && !state.dogs.find(d => d.id === state.selectedDogId)) {
+            state.selectedDogId = state.dogs[0].id;
+          }
+          saveLocalCache();
+          render();
+        }
+      } else if (state.dogs.length > 0) {
+        saveState(true);
+      }
+      setSyncStatus("ok", "Sinhronizovano");
+    }, (err) => {
+      console.error(err);
+      setSyncStatus("error", "Pristup odbijen");
+    });
+  }
+
+  // Auth listeners
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const errEl = document.getElementById("authError");
+    const btn = document.getElementById("loginBtn");
+    errEl.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Prijavljivanje...";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      errEl.textContent = "Neispravan email ili lozinka.";
+      errEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Prijavi se";
+    }
+  });
+
+  window.logoutUser = async function () {
+    if (dbUnsubscribe) {
+      dbUnsubscribe();
+      dbUnsubscribe = null;
+    }
+    await signOut(auth);
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    const authScreen = document.getElementById("authScreen");
+    const appContent = document.getElementById("appContent");
+    const headerActions = document.getElementById("appHeaderActions");
+
+    if (user) {
+      authScreen.style.display = "none";
+      appContent.style.display = "block";
+      headerActions.style.display = "flex";
+      setSyncStatus("offline", "Povezivanje...");
+      loadLocal();
+      render();
+      startRealtimeSync(user.uid);
+    } else {
+      authScreen.style.display = "block";
+      appContent.style.display = "none";
+      headerActions.style.display = "none";
+      setSyncStatus("offline", "Potrebna prijava");
+    }
+  });
+
+  // Helpers
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "-";
+    const [y, m, d] = dateStr.split("-");
+    return `${d}.${m}.${y}.`;
+  }
+
+  function calcAge(birthStr) {
+    if (!birthStr) return "-";
+    const birth = new Date(birthStr);
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    if (now.getDate() < birth.getDate()) months--;
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    if (years <= 0) return `${Math.max(0, months)} mes.`;
+    return months > 0 ? `${years} god. i ${months} mes.` : `${years} god.`;
+  }
+
+  function getDueStatus(nextDateStr) {
+    if (!nextDateStr) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(nextDateStr);
+    target.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) return { type: "late", label: `Isteklo pre ${Math.abs(diffDays)} d.`, diffDays };
+    if (diffDays === 0) return { type: "soon", label: "Danas!", diffDays };
+    if (diffDays <= 30) return { type: "soon", label: `Za ${diffDays} d.`, diffDays };
+    return { type: "ok", label: `Za ${diffDays} d.`, diffDays };
+  }
+
+  // Modals & CRUD
+  window.closeModal = function (id) {
+    document.getElementById(id).classList.remove("open");
+  };
+
+  window.openDogModal = function (dogId = null) {
+    const form = document.getElementById("dogForm");
+    form.reset();
+    document.getElementById("dogId").value = dogId || "";
+    document.getElementById("dogModalTitle").textContent = dogId ? "Izmeni podatke o psu" : "Dodaj novog psa";
+
+    if (dogId) {
+      const dog = state.dogs.find(d => d.id === dogId);
+      if (dog) {
+        document.getElementById("dogName").value = dog.name || "";
+        document.getElementById("dogBreed").value = dog.breed || "";
+        document.getElementById("dogGender").value = dog.gender || "Mužjak";
+        document.getElementById("dogBirth").value = dog.birth || "";
+        document.getElementById("dogChip").value = dog.chip || "";
+        document.getElementById("dogPassport").value = dog.passport || "";
+        document.getElementById("dogWeight").value = dog.weight || "";
+        document.getElementById("dogHeight").value = dog.height || "";
+        document.getElementById("dogLength").value = dog.length || "";
+        document.getElementById("dogChest").value = dog.chest || "";
+        document.getElementById("dogNeck").value = dog.neck || "";
+        document.getElementById("dogVet").value = dog.vet || "";
+        document.getElementById("dogNotes").value = dog.notes || "";
+      }
+    }
+    document.getElementById("dogModal").classList.add("open");
+  };
+
+  window.saveDog = function (e) {
+    e.preventDefault();
+    const id = document.getElementById("dogId").value;
+    const weightVal = document.getElementById("dogWeight").value;
+    const payload = {
+      name: document.getElementById("dogName").value.trim(),
+      breed: document.getElementById("dogBreed").value.trim(),
+      gender: document.getElementById("dogGender").value,
+      birth: document.getElementById("dogBirth").value,
+      chip: document.getElementById("dogChip").value.trim(),
+      passport: document.getElementById("dogPassport").value.trim(),
+      weight: weightVal,
+      height: document.getElementById("dogHeight").value,
+      length: document.getElementById("dogLength").value,
+      chest: document.getElementById("dogChest").value,
+      neck: document.getElementById("dogNeck").value,
+      vet: document.getElementById("dogVet").value.trim(),
+      notes: document.getElementById("dogNotes").value.trim()
+    };
+
+    if (id) {
+      const idx = state.dogs.findIndex(d => d.id === id);
+      if (idx !== -1) state.dogs[idx] = { ...state.dogs[idx], ...payload };
+    } else {
+      const newDog = {
+        id: uid(),
+        ...payload,
+        weightHistory: weightVal ? [{ id: uid(), date: new Date().toISOString().slice(0, 10), weight: weightVal }] : [],
+        records: []
+      };
+      state.dogs.push(newDog);
+      state.selectedDogId = newDog.id;
+    }
+
+    closeModal("dogModal");
+    saveState();
+  };
+
+  window.deleteDog = function (dogId) {
+    if (!confirm("Da li sigurno želiš da obrišeš ovog psa i sve njegove zapise?")) return;
+    state.dogs = state.dogs.filter(d => d.id !== dogId);
+    state.selectedDogId = state.dogs[0] ? state.dogs[0].id : null;
+    saveState();
+  };
+
+  const CATEGORY_META = {
+    vaccines: { title: "Vakcina", placeholder: "npr. Besnilo / Polivalentna vakcina" },
+    internal: { title: "Unutrašnji paraziti", placeholder: "npr. Drontal / Dehinel / Cestal" },
+    external: { title: "Spoljašnji paraziti", placeholder: "npr. NexGard / Bravecto / Foresto" },
+    grooming: { title: "Nega / Šišanje", placeholder: "npr. Šišanje, kupanje i nokti" },
+    vet: { title: "Poseta veterinaru / Terapija", placeholder: "npr. Kontrolni pregled / Suplementi" }
+  };
+
+  window.openRecordModal = function (category, recId = null) {
+    const dog = state.dogs.find(d => d.id === state.selectedDogId);
+    if (!dog) return;
+
+    document.getElementById("recordForm").reset();
+    document.getElementById("recId").value = recId || "";
+    document.getElementById("recCategory").value = category;
+
+    const meta = CATEGORY_META[category] || { title: "Unos", placeholder: "" };
+    document.getElementById("recordModalTitle").textContent = (recId ? "Izmeni: " : "Dodaj: ") + meta.title;
+    document.getElementById("recName").placeholder = meta.placeholder;
+
+    if (recId) {
+      const rec = (dog.records || []).find(r => r.id === recId);
+      if (rec) {
+        document.getElementById("recName").value = rec.name || "";
+        document.getElementById("recDate").value = rec.date || "";
+        document.getElementById("recNextDate").value = rec.nextDate || "";
+        document.getElementById("recNotes").value = rec.notes || "";
+      }
+    } else {
+      document.getElementById("recDate").value = new Date().toISOString().slice(0, 10);
+    }
+
+    document.getElementById("recordModal").classList.add("open");
+  };
+
+  window.addMonthsToNext = function (months) {
+    const baseStr = document.getElementById("recDate").value || new Date().toISOString().slice(0, 10);
+    const d = new Date(baseStr);
+    d.setMonth(d.getMonth() + months);
+    document.getElementById("recNextDate").value = d.toISOString().slice(0, 10);
+  };
+
+  window.saveRecord = function (e) {
+    e.preventDefault();
+    const dog = state.dogs.find(d => d.id === state.selectedDogId);
+    if (!dog) return;
+    if (!dog.records) dog.records = [];
+
+    const recId = document.getElementById("recId").value;
+    const payload = {
+      category: document.getElementById("recCategory").value,
+      name: document.getElementById("recName").value.trim(),
+      date: document.getElementById("recDate").value,
+      nextDate: document.getElementById("recNextDate").value,
+      notes: document.getElementById("recNotes").value.trim()
+    };
+
+    if (recId) {
+      const idx = dog.records.findIndex(r => r.id === recId);
+      if (idx !== -1) dog.records[idx] = { ...dog.records[idx], ...payload };
+    } else {
+      dog.records.push({ id: uid(), ...payload });
+    }
+
+    closeModal("recordModal");
+    saveState();
+  };
+
+  window.deleteRecord = function (recId) {
+    const dog = state.dogs.find(d => d.id === state.selectedDogId);
+    if (!dog) return;
+    if (!confirm("Obrisati ovaj unos?")) return;
+    dog.records = (dog.records || []).filter(r => r.id !== recId);
+    saveState();
+  };
+
+  window.openWeightModal = function () {
+    document.getElementById("newWeightVal").value = "";
+    document.getElementById("newWeightDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("weightModal").classList.add("open");
+  };
+
+  window.saveWeight = function (e) {
+    e.preventDefault();
+    const dog = state.dogs.find(d => d.id === state.selectedDogId);
+    if (!dog) return;
+    const w = document.getElementById("newWeightVal").value;
+    const d = document.getElementById("newWeightDate").value;
+    if (!dog.weightHistory) dog.weightHistory = [];
+    dog.weightHistory.push({ id: uid(), date: d, weight: w });
+    dog.weightHistory.sort((a, b) => b.date.localeCompare(a.date));
+    dog.weight = dog.weightHistory[0].weight;
+    closeModal("weightModal");
+    saveState();
+  };
+
+  window.deleteWeight = function (wId) {
+    const dog = state.dogs.find(d => d.id === state.selectedDogId);
+    if (!dog) return;
+    dog.weightHistory = (dog.weightHistory || []).filter(x => x.id !== wId);
+    if (dog.weightHistory.length > 0) dog.weight = dog.weightHistory[0].weight;
+    saveState();
+  };
+
+  window.openSyncModal = function () {
+    document.getElementById("syncModal").classList.add("open");
+  };
+
+  window.exportJSON = function () {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `moj-pas-bekap-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+
+  window.importJSON = function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data && Array.isArray(data.dogs)) {
+          state.dogs = data.dogs;
+          state.selectedDogId = state.dogs[0] ? state.dogs[0].id : null;
+          closeModal("syncModal");
+          saveState(true);
+          alert("Podaci su uspešno učitani!");
+        } else {
+          alert("Neispravan JSON fajl.");
+        }
+      } catch {
+        alert("Greška pri čitanju fajla.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  window.selectDog = function (id) {
+    state.selectedDogId = id;
+    render();
+  };
+
+  window.selectTab = function (tab) {
+    state.activeTab = tab;
+    render();
+  };
+
+  function renderReminders() {
+    const container = document.getElementById("reminderList");
+    const items = [];
+
+    state.dogs.forEach(dog => {
+      (dog.records || []).forEach(rec => {
+        const status = getDueStatus(rec.nextDate);
+        if (status && (status.type === "late" || status.type === "soon")) {
+          items.push({ dogName: dog.name, dogId: dog.id, rec, status });
+        }
+      });
+    });
+
+    items.sort((a, b) => a.status.diffDays - b.status.diffDays);
+
+    if (items.length === 0) {
+      container.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Nema hitnih obaveza u narednih 30 dana. Sve je pod kontrolom! ✅</div>`;
+      return;
+    }
+
+    container.innerHTML = items.map(item => `
+      <div class="reminder-item ${item.status.type === "late" ? "overdue" : "upcoming"}">
+        <div>
+          <strong>${item.dogName}</strong> — ${item.rec.name}
+          <div style="font-size:0.78rem;opacity:0.85;">Termin: ${formatDate(item.rec.nextDate)}</div>
+        </div>
+        <span class="badge ${item.status.type === "late" ? "badge-late" : "badge-soon"}">${item.status.label}</span>
+      </div>
+    `).join("");
+  }
+
+  function render() {
+    renderReminders();
+
+    const tabsEl = document.getElementById("dogTabs");
+    const contentEl = document.getElementById("dogContent");
+
+    if (state.dogs.length === 0) {
+      tabsEl.innerHTML = "";
+      contentEl.innerHTML = `
+        <div class="card empty-state">
+          <p style="font-size:1.1rem;margin-bottom:8px;">Još uvek nemaš dodatih pasa 🐶</p>
+          <p style="margin-bottom:16px;">Klikni na dugme iznad da dodaš svog prvog psa, njegove mere i zdravstveni karton.</p>
+          <button class="btn-primary" onclick="openDogModal()">+ Dodaj prvog psa</button>
+        </div>
+      `;
+      return;
+    }
+
+    tabsEl.innerHTML = state.dogs.map(dog => `
+      <button class="dog-tab ${dog.id === state.selectedDogId ? "active" : ""}" onclick="selectDog('${dog.id}')">
+        🐕 ${dog.name}
+      </button>
+    `).join("");
+
+    const dog = state.dogs.find(d => d.id === state.selectedDogId) || state.dogs[0];
+    state.selectedDogId = dog.id;
+
+    const subTabs = [
+      { id: "vaccines", label: "💉 Vakcine" },
+      { id: "internal", label: "💊 Unutrašnji paraziti" },
+      { id: "external", label: "🛡️ Spoljašnji paraziti" },
+      { id: "weight", label: "⚖️ Težina i mere" },
+      { id: "grooming", label: "✂️ Nega" },
+      { id: "vet", label: "🩺 Veterinar" }
+    ];
+
+    let tabBody = "";
+
+    if (state.activeTab === "weight") {
+      const history = dog.weightHistory || [];
+      tabBody = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚖️ Istorija merenja težine</div>
+            <button class="btn-primary btn-sm" onclick="openWeightModal()">+ Novo merenje</button>
+          </div>
+          ${history.length === 0 ? `<div class="empty-state">Nema unetih merenja težine.</div>` : `
+            <div class="record-list">
+              ${history.map(w => `
+                <div class="record-item">
+                  <div class="record-main">
+                    <h4>${w.weight} kg</h4>
+                    <div class="record-meta"><span>Datum: ${formatDate(w.date)}</span></div>
+                  </div>
+                  <button class="btn-danger btn-sm" onclick="deleteWeight('${w.id}')">Obriši</button>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    } else {
+      const cat = state.activeTab;
+      const meta = CATEGORY_META[cat];
+      const list = (dog.records || [])
+        .filter(r => r.category === cat)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      tabBody = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${meta.title}</div>
+            <button class="btn-primary btn-sm" onclick="openRecordModal('${cat}')">+ Dodaj</button>
+          </div>
+          ${list.length === 0 ? `<div class="empty-state">Nema unetih zapisa u ovoj kategoriji.</div>` : `
+            <div class="record-list">
+              ${list.map(r => {
+                const status = getDueStatus(r.nextDate);
+                const badge = status
+                  ? `<span class="badge ${status.type === "late" ? "badge-late" : status.type === "soon" ? "badge-soon" : "badge-ok"}">${status.label}</span>`
+                  : "";
+                return `
+                  <div class="record-item">
+                    <div class="record-main">
+                      <h4>${r.name} ${badge}</h4>
+                      <div class="record-meta">
+                        <span>Primljeno: <strong>${formatDate(r.date)}</strong></span>
+                        ${r.nextDate ? `<span>Sledeće: <strong>${formatDate(r.nextDate)}</strong></span>` : ""}
+                      </div>
+                      ${r.notes ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:6px;">${r.notes}</div>` : ""}
+                    </div>
+                    <div class="record-actions">
+                      <button class="btn-secondary btn-sm" onclick="openRecordModal('${cat}', '${r.id}')">Izmeni</button>
+                      <button class="btn-danger btn-sm" onclick="deleteRecord('${r.id}')">Obriši</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    contentEl.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="font-size:1.3rem;">${dog.name} <span style="font-size:0.9rem;color:var(--text-muted);font-weight:500;">(${dog.breed})</span></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary btn-sm" onclick="openDogModal('${dog.id}')">✏️ Izmeni profil</button>
+            <button class="btn-danger btn-sm" onclick="deleteDog('${dog.id}')">🗑️</button>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="stat-box"><div class="stat-label">Pol</div><div class="stat-value">${dog.gender || "-"}</div></div>
+          <div class="stat-box"><div class="stat-label">Starost</div><div class="stat-value">${calcAge(dog.birth)}</div></div>
+          <div class="stat-box"><div class="stat-label">Težina</div><div class="stat-value">${dog.weight ? dog.weight + " kg" : "-"}</div></div>
+          <div class="stat-box"><div class="stat-label">Visina / Dužina</div><div class="stat-value">${dog.height || "-"} / ${dog.length || "-"} cm</div></div>
+          <div class="stat-box"><div class="stat-label">Grudi / Vrat</div><div class="stat-value">${dog.chest || "-"} / ${dog.neck || "-"} cm</div></div>
+          <div class="stat-box"><div class="stat-label">Mikročip</div><div class="stat-value" style="font-size:0.88rem;">${dog.chip || "-"}</div></div>
+          <div class="stat-box"><div class="stat-label">Pasoš</div><div class="stat-value">${dog.passport || "-"}</div></div>
+          <div class="stat-box"><div class="stat-label">Veterinar</div><div class="stat-value" style="font-size:0.88rem;">${dog.vet || "-"}</div></div>
+        </div>
+        ${dog.notes ? `<div style="margin-top:12px;padding:10px 12px;background:var(--bg-input);border-radius:10px;font-size:0.86rem;color:var(--text-muted);">📝 ${dog.notes}</div>` : ""}
+      </div>
+
+      <div class="sub-tabs">
+        ${subTabs.map(t => `
+          <button class="sub-tab ${state.activeTab === t.id ? "active" : ""}" onclick="selectTab('${t.id}')">${t.label}</button>
+        `).join("")}
+      </div>
+
+      ${tabBody}
+    `;
+  }
+</script>
+</body>
+</html>
